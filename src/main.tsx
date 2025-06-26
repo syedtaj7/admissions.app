@@ -6,7 +6,9 @@ import { Toaster } from 'react-hot-toast';
 import App from './App/index';
 import { AuthProvider } from './components/AuthContext';
 import ErrorBoundary from './components/ErrorBoundary';
+import { LoadingProvider } from './App/components/loadingpage';
 import './index.css';
+import './styles/custom.css';
 
 // Add global error handler for uncaught exceptions
 window.addEventListener('error', (event) => {
@@ -39,8 +41,10 @@ if (!rootElement) {
         <HelmetProvider>
           <BrowserRouter>
             <AuthProvider>
-              <App />
-              <Toaster position="top-center" />
+              <LoadingProvider>
+                <App />
+                <Toaster position="top-center" />
+              </LoadingProvider>
             </AuthProvider>
           </BrowserRouter>
         </HelmetProvider>

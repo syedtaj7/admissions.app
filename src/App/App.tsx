@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Route, Routes, Navigate, useLocation } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 import { Navigation } from './components/Navigation';
 import { HomePage } from './pages/HomePage';
@@ -18,12 +18,15 @@ import { CreateAccountPage } from './pages/CreateAccountPage';
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
 import { Auth } from '../components/Auth';
 import { Toaster } from 'react-hot-toast';
+import LoadingPage from './components/loadingpage';
+import '../styles/globals.css';
 
 export function App() {
   const [showDashboard, setShowDashboard] = useState(false);
   const [showProfile, setShowProfile] = useState(false);
   const [showAuth, setShowAuth] = useState(false);
   const [authIsSignUp, setAuthIsSignUp] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const location = useLocation();
   
   // Define a function to handle both showing auth and setting the signup/signin mode
@@ -46,9 +49,36 @@ export function App() {
     }
   }, [location]);
   
+  // Loading state management
+  useEffect(() => {
+    // Initial loading when component mounts
+    setIsLoading(true);
+    const timer = setTimeout(() => {
+      setIsLoading(false);
+    }, 2500); // Show loading screen for 2.5 seconds
+
+    return () => clearTimeout(timer);
+  }, []);
+
+  // Add another effect to handle route changes
+  useEffect(() => {
+    if (!isLoading) { // Don't trigger on initial load
+      setIsLoading(true);
+      const timer = setTimeout(() => {
+        setIsLoading(false);
+      }, 1500); // Show loading for 1.5 seconds on route changes
+      
+      return () => clearTimeout(timer);
+    }
+  }, [location.pathname]);
+
   // Create a TrackPageElement that can be reused for both routes
   const TrackPageElement = <TrackPage />;
   
+  if (isLoading) {
+    return <LoadingPage message="Welcome to Admissions App" />;
+  }
+
   return (
       <div className="min-h-screen bg-gray-50">
         <Navigation 
@@ -93,4 +123,4 @@ export function App() {
 } 
 
 // Add default export for compatibility with import in main.tsx
-export default App; 
+export default App;

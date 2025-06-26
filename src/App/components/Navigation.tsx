@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { GraduationCap, Home, Book, LayoutDashboard, Shield, User, MessageSquare, Menu, X, BookOpen, ChevronDown, Search, Award, Map } from 'lucide-react';
+import { GraduationCap, Home, Book, LayoutDashboard, Shield, User, MessageSquare, Menu, X, ChevronDown } from 'lucide-react';
 import { useAuth } from '../../components/AuthContext';
 import { supabase } from '../../lib/supabase';
 
@@ -44,7 +44,7 @@ export function Navigation({
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const dropdownRefs = {
-    overseas: useRef<HTMLDivElement>(null),
+    'study-abroad': useRef<HTMLDivElement>(null),
     resources: useRef<HTMLDivElement>(null)
   };
 
@@ -53,8 +53,10 @@ export function Navigation({
       if (activeDropdown) {
         const activeRef = dropdownRefs[activeDropdown as keyof typeof dropdownRefs];
         if (activeRef?.current && !activeRef.current.contains(event.target as Node)) {
-          console.log("Click outside dropdown:", activeDropdown);
+          console.log("Click outside dropdown:", activeDropdown, "Closing dropdown");
           setActiveDropdown(null);
+        } else {
+          console.log("Click inside dropdown or ref not found:", activeDropdown);
         }
       }
     };
@@ -65,6 +67,35 @@ export function Navigation({
     };
   }, [activeDropdown]);
 
+  // Add useEffect to log state changes
+  useEffect(() => {
+    console.log("Active dropdown changed:", activeDropdown);
+  }, [activeDropdown]);
+
+  // Add effect to highlight specific dropdown items
+  useEffect(() => {
+    if (activeDropdown) {
+      // Highlight specific items in the dropdown
+      setTimeout(() => {
+        const highlightItems = ["Course Finder", "Scholarship Finder", "Consultancy Directory", "Knowledge Hub"];
+        
+        document.querySelectorAll('.nav-dropdown-item').forEach(item => {
+          const itemText = item.textContent || '';
+          
+          highlightItems.some(highlight => {
+            if (itemText.includes(highlight)) {
+              item.classList.add('highlight-item');
+              return true;
+            }
+            return false;
+          });
+        });
+        
+        console.log("Added highlight classes to dropdown items");
+      }, 100);
+    }
+  }, [activeDropdown]);
+
   const handleNavClick = (action: () => void) => {
     action();
     setIsMobileMenuOpen(false);
@@ -73,10 +104,26 @@ export function Navigation({
 
   const toggleDropdown = (dropdownName: string) => {
     console.log("Toggling dropdown:", dropdownName, "Current active:", activeDropdown);
+    
+    // Always close any other active dropdown first
+    if (activeDropdown && activeDropdown !== dropdownName) {
+      console.log("Closing previously active dropdown:", activeDropdown);
+    }
+    
+    // Toggle the requested dropdown
     if (activeDropdown === dropdownName) {
+      console.log("Closing dropdown:", dropdownName);
       setActiveDropdown(null);
     } else {
+      console.log("Opening dropdown:", dropdownName);
       setActiveDropdown(dropdownName);
+      
+      // Debug visibility
+      setTimeout(() => {
+        console.log("After setting dropdown state, active dropdown:", dropdownName);
+        const dropdownElement = document.querySelector(`.${dropdownName}-dropdown .nav-dropdown-content`);
+        console.log("Dropdown element visible:", dropdownElement ? dropdownElement.getBoundingClientRect() : "not found");
+      }, 100);
     }
   };
 
@@ -216,128 +263,329 @@ export function Navigation({
   }
 
   return (
-    <nav className="sticky top-0 z-50 backdrop-blur-md bg-white/55 border-b border-gray-200/20">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between h-14">
-          <div className="flex items-center">
-            <div className="flex-shrink-0 flex items-center">
-              <Link to="/">
-                <span className="text-2xl font-bold text-primary cursor-pointer">
+    <nav className="sticky top-0 z-50 py-4" style={{background: 'transparent', boxShadow: 'none'}}>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" style={{background: 'transparent'}}>
+        {/* Single row navigation with all elements in a single line */}
+        <div className="flex justify-center items-center">
+          {/* Mobile menu button - only visible on mobile */}
+          <div className="md:hidden absolute left-4">
+            <button
+              type="button"
+              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              className="inline-flex items-center justify-center p-2.5 rounded-full text-gray-700 hover:text-primary focus:outline-none transition-colors"
+              style={{background: 'rgba(255, 255, 255, 0.8)', backdropFilter: 'blur(8px)'}}
+              aria-expanded="false"
+            >
+              <span className="sr-only">Open main menu</span>
+              {isMobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
+          </div>
+          
+          {/* Desktop navigation with all elements in the same pill - centered */}
+          <div className="hidden md:flex items-center justify-center w-full">
+            <div className="navbar-glassmorphic navbar-pill flex items-center gap-4 px-6 py-2 mx-auto">
+              {/* Logo */}
+              <Link to="/" className="flex-shrink-0">
+                <span className="text-xl font-bold text-primary cursor-pointer">
                   Admissions<span className="text-secondary">.app</span>
                 </span>
               </Link>
-            </div>
-            <div className="hidden md:ml-6 md:flex md:space-x-4">
-              {navItems.map((item, index) => (
-                <div key={index} className="relative">
-                  {item.isDropdown ? (
-                    <div ref={dropdownRefs[item.dropdownName as keyof typeof dropdownRefs]} className="relative">
-                      <button
-                        onClick={() => item.onClick()}
-                        className={`inline-flex items-center px-2.5 py-1.5 text-sm font-medium transition-colors rounded-lg ${
-                          activeDropdown === item.dropdownName
-                            ? 'text-primary bg-primary/5'
-                            : 'text-gray-500 hover:text-primary hover:bg-primary/5'
+              
+              {/* Divider */}
+              <div className="h-6 w-px bg-gray-200/30"></div>
+              
+              {/* Navigation Links */}
+              <div className="flex items-center space-x-1">
+                {navItems.map((item, index) => (
+                  <div key={index} className="relative px-1">
+                    {item.isDropdown ? (
+                      <div 
+                        ref={dropdownRefs[item.dropdownName as keyof typeof dropdownRefs]} 
+                        className={`nav-dropdown ${item.dropdownName}-dropdown`}
+                      >
+                        <button
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            console.log(`Dropdown button clicked: ${item.dropdownName}`);
+                            item.onClick();
+                          }}
+                          className={`nav-link inline-flex items-center group ${
+                            activeDropdown === item.dropdownName ? 'nav-link-active' : ''
+                          }`}
+                        >
+                          <span className="nav-icon mr-1.5 group-hover:text-primary">{item.icon}</span>
+                          <span>{item.text}</span>
+                          <ChevronDown className={`ml-0.5 h-4 w-4 transform transition-transform group-hover:text-primary ${
+                            activeDropdown === item.dropdownName ? 'rotate-180' : ''
+                          }`} />
+                        </button>
+                        {activeDropdown === item.dropdownName && (
+                          <div className="nav-dropdown-content animate-fadeIn visible" style={{display: 'block', opacity: 1, visibility: 'visible'}}>
+                            {item.dropdownName === 'study-abroad' ? (
+                              <div>
+                                <div className="dropdown-bar">
+                                  <div className="dropdown-bar-title">
+                                    <GraduationCap className="h-5 w-5" />
+                                    <span>Study Abroad Options</span>
+                                  </div>
+                                  <div className="dropdown-bar-actions">
+                                    <button 
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        setActiveDropdown(null);
+                                      }}
+                                    >
+                                      <X className="h-3.5 w-3.5" />
+                                    </button>
+                                  </div>
+                                </div>
+                                <div className="p-4">
+                                  <div className="dropdown-section">
+                                    <div className="dropdown-section-title">
+                                      <GraduationCap className="h-4 w-4" />
+                                      <span>Educational Opportunities</span>
+                                    </div>
+                                    <div className="study-abroad-grid">
+                                      {item.dropdownItems?.map((dropdownItem, idx) => (
+                                        <Link
+                                          key={idx}
+                                          to={dropdownItem.path}
+                                          onClick={() => {
+                                            setActiveDropdown(null);
+                                            dropdownItem.onClick();
+                                          }}
+                                          className="nav-dropdown-item block cursor-pointer group transition-all"
+                                          style={{ '--item-index': idx } as React.CSSProperties}
+                                        >
+                                          <div className="flex items-center">
+                                            <div className="p-1.5 mr-3 rounded-full bg-primary/10 text-primary">
+                                              {item.icon}
+                                            </div>
+                                            <div className="flex-1">
+                                              <div className="text-sm font-medium text-gray-900 group-hover:text-primary transition-colors">{dropdownItem.text}</div>
+                                              <div className="text-xs text-gray-500 group-hover:text-gray-700 transition-colors">{dropdownItem.description}</div>
+                                            </div>
+                                          </div>
+                                        </Link>
+                                      ))}
+                                    </div>
+                                  </div>
+                                  <div className="dropdown-feature-item mt-4">
+                                    <div className="dropdown-feature-title">New: Find Your Perfect University Match</div>
+                                    <div className="dropdown-feature-description">
+                                      Our AI-powered matching system helps you find the best universities based on your profile and preferences.
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            ) : item.dropdownName === 'resources' ? (
+                              <div>
+                                <div className="dropdown-bar">
+                                  <div className="dropdown-bar-title">
+                                    <Book className="h-5 w-5" />
+                                    <span>Knowledge Resources</span>
+                                  </div>
+                                  <div className="dropdown-bar-actions">
+                                    <button 
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        setActiveDropdown(null);
+                                      }}
+                                    >
+                                      <X className="h-3.5 w-3.5" />
+                                    </button>
+                                  </div>
+                                </div>
+                                <div className="p-4">
+                                  <div className="dropdown-section">
+                                    <div className="dropdown-section-title">
+                                      <Book className="h-4 w-4" />
+                                      <span>Learning Resources</span>
+                                    </div>
+                                    <div className="space-y-2">
+                                      {item.dropdownItems?.map((dropdownItem, idx) => (
+                                        <Link
+                                          key={idx}
+                                          to={dropdownItem.path}
+                                          onClick={() => {
+                                            setActiveDropdown(null);
+                                            dropdownItem.onClick();
+                                          }}
+                                          className="nav-dropdown-item block cursor-pointer group transition-all"
+                                          style={{ '--item-index': idx } as React.CSSProperties}
+                                        >
+                                          <div className="flex items-center">
+                                            <div className="p-1.5 mr-3 rounded-full bg-primary/10 text-primary">
+                                              {item.icon}
+                                            </div>
+                                            <div className="flex-1">
+                                              <div className="text-sm font-medium text-gray-900 group-hover:text-primary transition-colors">{dropdownItem.text}</div>
+                                              <div className="text-xs text-gray-500 group-hover:text-gray-700 transition-colors">{dropdownItem.description}</div>
+                                            </div>
+                                          </div>
+                                        </Link>
+                                      ))}
+                                    </div>
+                                  </div>
+                                  <div className="dropdown-feature-item mt-4">
+                                    <div className="dropdown-feature-title">Latest: June 2025 Visa Updates</div>
+                                    <div className="dropdown-feature-description">
+                                      Check out the latest visa requirement changes for popular study destinations.
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            ) : (
+                              <div>
+                                <div className="dropdown-bar">
+                                  <div className="dropdown-bar-title">
+                                    {item.icon}
+                                    <span>{item.text} Options</span>
+                                  </div>
+                                  <div className="dropdown-bar-actions">
+                                    <button 
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        setActiveDropdown(null);
+                                      }}
+                                    >
+                                      <X className="h-3.5 w-3.5" />
+                                    </button>
+                                  </div>
+                                </div>
+                                <div className="py-3 px-4">
+                                  {item.dropdownItems?.map((dropdownItem, idx) => (
+                                    <Link
+                                      key={idx}
+                                      to={dropdownItem.path}
+                                      onClick={() => {
+                                        console.log("Dropdown item clicked:", dropdownItem.text);
+                                        setActiveDropdown(null);
+                                        dropdownItem.onClick();
+                                      }}
+                                      className="nav-dropdown-item block cursor-pointer group transition-all"
+                                    >
+                                      <div className="flex items-center">
+                                        <div className="p-1.5 mr-3 rounded-full bg-primary/10 text-primary">
+                                          {item.icon}
+                                        </div>
+                                        <div className="flex-1">
+                                          <div className="text-sm font-medium text-gray-900 group-hover:text-primary transition-colors">{dropdownItem.text}</div>
+                                          <div className="text-xs text-gray-500 group-hover:text-gray-700 transition-colors">{dropdownItem.description}</div>
+                                        </div>
+                                      </div>
+                                    </Link>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    ) : (
+                      <Link
+                        to={item.path}
+                        onClick={() => handleNavClick(item.onClick)}
+                        className={`nav-link inline-flex items-center group ${
+                          location.pathname === item.path ? 'nav-link-active' : ''
                         }`}
                       >
-                        {item.icon}
-                        <span className="ml-1.5">{item.text}</span>
-                        <ChevronDown className={`ml-0.5 h-4 w-4 transform transition-transform ${
-                          activeDropdown === item.dropdownName ? 'rotate-180' : ''
-                        }`} />
-                      </button>
-                      {activeDropdown === item.dropdownName && (
-                        <div className="absolute left-0 mt-1 w-[576px] rounded-lg shadow-lg bg-white ring-1 ring-black/5 z-[999] p-3">
-                          <div className="grid grid-cols-2 gap-3">
-                            {item.dropdownItems?.map((dropdownItem, idx) => (
-                              <Link
-                                key={idx}
-                                to={dropdownItem.path}
-                                onClick={() => {
-                                  console.log("Dropdown item clicked:", dropdownItem.text);
-                                  setActiveDropdown(null);
-                                  dropdownItem.onClick();
-                                }}
-                                className="w-full text-left p-3 rounded-lg hover:bg-gray-50 transition-colors block cursor-pointer"
-                              >
-                                <div className="text-sm font-medium text-gray-900 mb-0.5">{dropdownItem.text}</div>
-                                <div className="text-xs text-gray-500">{dropdownItem.description}</div>
-                              </Link>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  ) : (
-                    <Link
-                      to={item.path}
-                      onClick={() => handleNavClick(item.onClick)}
-                      className={`inline-flex items-center px-2.5 py-1.5 text-sm font-medium transition-colors rounded-lg ${
-                        location.pathname === item.path
-                          ? 'text-primary bg-primary/5'
-                          : 'text-gray-500 hover:text-primary hover:bg-primary/5'
-                      }`}
+                        <span className="nav-icon mr-1.5 group-hover:text-primary">{item.icon}</span>
+                        <span>{item.text}</span>
+                      </Link>
+                    )}
+                  </div>
+                ))}
+              </div>
+              
+              {/* Divider */}
+              <div className="h-6 w-px bg-gray-200/30"></div>
+              
+              {/* Auth Buttons */}
+              <div className="flex items-center space-x-3">
+                {user ? (
+                  <button
+                    onClick={() => supabase.auth.signOut()}
+                    className="button-primary button-hover-effect text-sm px-5 py-2 rounded-full transition-all shadow-sm"
+                    style={{backgroundColor: '#2563EB', color: 'white'}}
+                  >
+                    <span className="flex items-center">
+                      <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1.5 button-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                      </svg>
+                      Sign Out
+                    </span>
+                  </button>
+                ) : (
+                  <>
+                    <button
+                      onClick={() => setShowAuth(true, false)}
+                      className="button-primary button-hover-effect text-sm px-5 py-2.5 rounded-full transition-all shadow-sm animate-fadeIn"
+                      style={{
+                        background: 'linear-gradient(135deg, #2e54c4 0%, #3d5afe 100%)',
+                        color: 'white',
+                        transform: 'translateZ(0)'
+                      }}
                     >
-                      {item.icon}
-                      <span className="ml-1.5">{item.text}</span>
-                    </Link>
-                  )}
-                </div>
-              ))}
-            </div>
-          </div>
-          <div className="flex items-center">
-            <div className="hidden md:ml-4 md:flex-shrink-0 md:flex md:items-center space-x-4">
-              {user ? (
-                <button
-                  onClick={() => supabase.auth.signOut()}
-                  className="inline-flex items-center px-6 py-2 border border-transparent text-sm font-medium rounded-lg shadow-sm text-white bg-primary hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary/50 transition-colors"
-                >
-                  Sign Out
-                </button>
-              ) : (
-                <>
-                  <button
-                    onClick={() => setShowAuth(true, false)}
-                    className="inline-flex items-center px-6 py-2 border border-transparent text-sm font-medium rounded-lg shadow-sm text-white bg-primary hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary/50 transition-colors"
-                  >
-                    Sign In
-                  </button>
-                  <button
-                    onClick={() => setShowAuth(true, true)}
-                    className="inline-flex items-center px-6 py-2 border border-primary text-sm font-medium rounded-lg text-primary hover:bg-primary/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary/50 transition-colors"
-                  >
-                    Sign Up
-                  </button>
-                </>
-              )}
-            </div>
-            <div className="flex items-center md:hidden">
-              <button
-                type="button"
-                onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                className="inline-flex items-center justify-center p-2 rounded-lg text-gray-500 hover:text-primary hover:bg-primary/5 focus:outline-none transition-colors"
-                aria-expanded="false"
-              >
-                <span className="sr-only">Open main menu</span>
-                {isMobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-              </button>
+                      <span className="flex items-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1.5 button-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
+                        </svg>
+                        Sign In
+                      </span>
+                    </button>
+                    <button
+                      onClick={() => setShowAuth(true, true)}
+                      className="button-secondary button-hover-effect sign-up-effect pulse-animation text-sm px-5 py-2.5 rounded-full transition-all shadow-sm relative overflow-hidden"
+                      style={{
+                        background: 'rgba(255, 255, 255, 0.9)',
+                        color: '#2563EB',
+                        border: '1px solid rgba(229, 231, 235, 0.8)',
+                        transform: 'translateZ(0)'
+                      }}
+                    >
+                      <div className="sparkle sparkle-1"></div>
+                      <div className="sparkle sparkle-2"></div>
+                      <div className="sparkle sparkle-3"></div>
+                      <span className="flex items-center relative z-10">
+                        <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1.5 button-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
+                        </svg>
+                        Sign Up
+                      </span>
+                    </button>
+                  </>
+                )}
+              </div>
             </div>
           </div>
         </div>
 
         {/* Mobile menu */}
         {isMobileMenuOpen && (
-          <div className="md:hidden bg-white">
-            <div className="pt-2 pb-3 space-y-1">
+          <div className="md:hidden mobile-menu-glassmorphic mt-4 animate-fadeIn">
+            <div className="p-4 space-y-2">
+              {/* Logo in mobile view */}
+              <div className="flex justify-center mb-4">
+                <Link to="/" onClick={() => setIsMobileMenuOpen(false)} className="inline-block">
+                  <span className="text-xl font-bold text-primary cursor-pointer">
+                    Admissions<span className="text-secondary">.app</span>
+                  </span>
+                </Link>
+              </div>
+              
+              <div className="h-px w-full bg-gray-200/30 my-3"></div>
+              
+              {/* Navigation items */}
               {navItems.map((item, index) => (
                 <div key={index}>
                   <button
                     onClick={() => item.isDropdown ? item.onClick() : navigate(item.path)}
-                    className={`w-full flex items-center gap-3 px-4 py-2 text-sm font-medium text-left rounded-lg transition-colors ${
+                    className={`mobile-nav-item w-full flex items-center gap-3 px-4 py-2 text-sm font-medium text-left rounded-lg transition-colors ${
                       location.pathname === item.path
-                        ? 'text-primary bg-primary/5'
-                        : 'text-gray-500 hover:text-primary hover:bg-primary/5'
+                        ? 'text-primary bg-primary/10'
+                        : 'text-gray-700 hover:text-primary hover:bg-primary/5'
                     }`}
                   >
                     {item.icon}
@@ -349,59 +597,186 @@ export function Navigation({
                     )}
                   </button>
                   {item.isDropdown && activeDropdown === item.dropdownName && (
-                    <div className="pl-4 py-2 space-y-2">
-                      {item.dropdownItems?.map((dropdownItem, idx) => (
-                        <Link
-                          key={idx}
-                          to={dropdownItem.path}
-                          onClick={() => {
-                            console.log("Mobile dropdown item clicked:", dropdownItem.text);
-                            setActiveDropdown(null);
-                            setIsMobileMenuOpen(false);
-                            dropdownItem.onClick();
-                          }}
-                          className="w-full text-left p-3 rounded-lg hover:bg-gray-50 block"
-                        >
-                          <div className="text-sm font-medium text-gray-900">{dropdownItem.text}</div>
-                          <div className="text-sm text-gray-500">{dropdownItem.description}</div>
-                        </Link>
-                      ))}
+                    <div className={`py-3 space-y-3 animate-fadeIn ${item.dropdownName}-dropdown`}>
+                      {item.dropdownName === 'study-abroad' ? (
+                        <>
+                          <div className="mobile-dropdown-bar">
+                            <div className="mobile-dropdown-bar-title">
+                              <GraduationCap className="h-4 w-4" />
+                              <span>Study Abroad Options</span>
+                            </div>
+                          </div>
+                          <div className="px-3">
+                            {item.dropdownItems?.map((dropdownItem, idx) => (
+                              <Link
+                                key={idx}
+                                to={dropdownItem.path}
+                                onClick={() => {
+                                  setActiveDropdown(null);
+                                  setIsMobileMenuOpen(false);
+                                  dropdownItem.onClick();
+                                }}
+                                className="nav-dropdown-item block cursor-pointer group rounded-full transition-all my-3"
+                                style={{ '--item-index': idx } as React.CSSProperties}
+                              >
+                                <div className="flex items-center">
+                                  <div className="p-1 mr-2 rounded-full bg-primary/10 text-primary">
+                                    {item.icon}
+                                  </div>
+                                  <div className="flex-1">
+                                    <div className="text-sm font-medium text-gray-900 mb-1 group-hover:text-primary transition-colors">{dropdownItem.text}</div>
+                                    <div className="text-xs text-gray-500 group-hover:text-gray-700 transition-colors">{dropdownItem.description}</div>
+                                  </div>
+                                </div>
+                              </Link>
+                            ))}
+                          </div>
+                        </>
+                      ) : item.dropdownName === 'resources' ? (
+                        <>
+                          <div className="mobile-dropdown-bar">
+                            <div className="mobile-dropdown-bar-title">
+                              <Book className="h-4 w-4" />
+                              <span>Knowledge Resources</span>
+                            </div>
+                          </div>
+                          <div className="px-3">
+                            {item.dropdownItems?.map((dropdownItem, idx) => (
+                              <Link
+                                key={idx}
+                                to={dropdownItem.path}
+                                onClick={() => {
+                                  setActiveDropdown(null);
+                                  setIsMobileMenuOpen(false);
+                                  dropdownItem.onClick();
+                                }}
+                                className="nav-dropdown-item block cursor-pointer group rounded-full transition-all my-3"
+                                style={{ '--item-index': idx } as React.CSSProperties}
+                              >
+                                <div className="flex items-center">
+                                  <div className="p-1 mr-2 rounded-full bg-primary/10 text-primary">
+                                    {item.icon}
+                                  </div>
+                                  <div className="flex-1">
+                                    <div className="text-sm font-medium text-gray-900 mb-1 group-hover:text-primary transition-colors">{dropdownItem.text}</div>
+                                    <div className="text-xs text-gray-500 group-hover:text-gray-700 transition-colors">{dropdownItem.description}</div>
+                                  </div>
+                                </div>
+                              </Link>
+                            ))}
+                          </div>
+                        </>
+                      ) : (
+                        <>
+                          <div className="mobile-dropdown-bar">
+                            <div className="mobile-dropdown-bar-title">
+                              {item.icon}
+                              <span>{item.text} Options</span>
+                            </div>
+                          </div>
+                          <div className="px-3">
+                            {item.dropdownItems?.map((dropdownItem, idx) => (
+                              <Link
+                                key={idx}
+                                to={dropdownItem.path}
+                                onClick={() => {
+                                  console.log("Mobile dropdown item clicked:", dropdownItem.text);
+                                  setActiveDropdown(null);
+                                  setIsMobileMenuOpen(false);
+                                  dropdownItem.onClick();
+                                }}
+                                className="nav-dropdown-item block cursor-pointer group rounded-full transition-all my-3"
+                              >
+                                <div className="flex items-center">
+                                  <div className="p-1 mr-2 rounded-full bg-primary/10 text-primary">
+                                    {item.icon}
+                                  </div>
+                                  <div className="flex-1">
+                                    <div className="text-sm font-medium text-gray-900 mb-1 group-hover:text-primary transition-colors">{dropdownItem.text}</div>
+                                    <div className="text-xs text-gray-500 group-hover:text-gray-700 transition-colors">{dropdownItem.description}</div>
+                                  </div>
+                                </div>
+                              </Link>
+                            ))}
+                          </div>
+                        </>
+                      )}
                     </div>
                   )}
                 </div>
               ))}
-              {user ? (
-                <button
-                  onClick={() => {
-                    supabase.auth.signOut();
-                    setIsMobileMenuOpen(false);
-                  }}
-                  className="w-full flex items-center gap-3 px-4 py-2 text-sm font-medium text-left text-primary hover:bg-primary/5 rounded-lg transition-colors"
-                >
-                  Sign Out
-                </button>
-              ) : (
-                <>
+              
+              <div className="h-px w-full bg-gray-200/30 my-2"></div>
+              
+              {/* Auth buttons */}
+              <div className="pt-1">
+                {user ? (
                   <button
                     onClick={() => {
-                      setShowAuth(true, false);
+                      supabase.auth.signOut();
                       setIsMobileMenuOpen(false);
                     }}
-                    className="w-full flex items-center gap-3 px-4 py-2 text-sm font-medium text-left text-primary hover:bg-primary/5 rounded-lg transition-colors"
-                  >
-                    Sign In
-                  </button>
-                  <button
-                    onClick={() => {
-                      setShowAuth(true, true);
-                      setIsMobileMenuOpen(false);
+                    className="button-primary button-hover-effect w-full flex items-center justify-center gap-3 px-4 py-2.5 text-sm font-medium text-white rounded-full transition-all shadow-sm"
+                    style={{
+                      background: 'linear-gradient(135deg, #2e54c4 0%, #3d5afe 100%)',
+                      color: 'white',
+                      transform: 'translateZ(0)'
                     }}
-                    className="w-full flex items-center gap-3 px-4 py-2 text-sm font-medium text-left text-primary hover:bg-primary/5 rounded-lg transition-colors"
                   >
-                    Sign Up
+                    <span className="flex items-center">
+                      <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1.5 button-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                      </svg>
+                      Sign Out
+                    </span>
                   </button>
-                </>
-              )}
+                ) : (
+                  <div className="flex flex-col space-y-3">
+                    <button
+                      onClick={() => {
+                        setShowAuth(true, false);
+                        setIsMobileMenuOpen(false);
+                      }}
+                      className="button-primary button-hover-effect w-full flex items-center justify-center gap-3 px-4 py-2.5 text-sm font-medium text-white rounded-full transition-all shadow-sm animate-fadeIn"
+                      style={{
+                        background: 'linear-gradient(135deg, #2e54c4 0%, #3d5afe 100%)',
+                        color: 'white',
+                        transform: 'translateZ(0)'
+                      }}
+                    >
+                      <span className="flex items-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1.5 button-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
+                        </svg>
+                        Sign In
+                      </span>
+                    </button>
+                    <button
+                      onClick={() => {
+                        setShowAuth(true, true);
+                        setIsMobileMenuOpen(false);
+                      }}
+                      className="button-secondary button-hover-effect sign-up-effect pulse-animation w-full flex items-center justify-center gap-3 px-4 py-2.5 text-sm font-medium rounded-full transition-all shadow-sm relative overflow-hidden"
+                      style={{
+                        background: 'rgba(255, 255, 255, 0.9)',
+                        color: '#2563EB',
+                        border: '1px solid rgba(229, 231, 235, 0.8)',
+                        transform: 'translateZ(0)'
+                      }}
+                    >
+                      <div className="sparkle sparkle-1"></div>
+                      <div className="sparkle sparkle-2"></div>
+                      <div className="sparkle sparkle-3"></div>
+                      <span className="flex items-center relative z-10">
+                        <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1.5 button-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
+                        </svg>
+                        Sign Up
+                      </span>
+                    </button>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         )}

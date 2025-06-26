@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../components/AuthContext';
 import { supabase } from '../lib/supabase';
 import { Auth } from '../components/Auth';
@@ -17,6 +17,7 @@ import { Chatbot } from '../components/Chatbot/Chatbot';
 import { ChatbotProvider } from '../components/Chatbot/ChatbotContext';
 import toast from 'react-hot-toast';
 import { BlogPost } from './pages/BlogPost';
+import LoadingPage from './components/loadingpage';
 import { useGoogleAnalytics } from '../lib/hooks/useGoogleAnalytics';
 import ConsultanciesPage from './pages/ConsultanciesPage';
 import { ChatbotButton } from '../components/Chatbot/ChatbotButton';
@@ -51,9 +52,32 @@ function App() {
   const [isSuperAdmin, setIsSuperAdmin] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   const [isCheckingAdmin, setIsCheckingAdmin] = useState(true);
+  const [isPageLoading, setIsPageLoading] = useState(true);
+  const location = useLocation();
 
   // Initialize Google Analytics
   useGoogleAnalytics();
+  
+  // Loading state on initial load
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setIsPageLoading(false);
+    }, 2500);
+    
+    return () => clearTimeout(timer);
+  }, []);
+  
+  // Loading state on route change
+  useEffect(() => {
+    if (!isPageLoading) { // Don't trigger on initial load
+      setIsPageLoading(true);
+      const timer = setTimeout(() => {
+        setIsPageLoading(false);
+      }, 1500);
+      
+      return () => clearTimeout(timer);
+    }
+  }, [location.pathname]);
   
   // Set showAuth and handle signup state
   const handleSetShowAuth = (show: boolean, isSignUp?: boolean) => {
@@ -180,16 +204,19 @@ function App() {
 
   return (
     <ChatbotProvider>
-      <div className="min-h-screen flex flex-col bg-gray-50">
-        <Navigation
-          isSuperAdmin={isSuperAdmin}
-          isAdmin={isAdmin}
-          showDashboard={showDashboard}
-          showProfile={showProfile}
-          setShowDashboard={setShowDashboard}
-          setShowProfile={setShowProfile}
-          setShowAuth={handleSetShowAuth}
-        />
+      {isPageLoading ? (
+        <LoadingPage message="Welcome to Admissions App" />
+      ) : (
+        <div className="min-h-screen flex flex-col bg-gray-50">
+          <Navigation
+            isSuperAdmin={isSuperAdmin}
+            isAdmin={isAdmin}
+            showDashboard={showDashboard}
+            showProfile={showProfile}
+            setShowDashboard={setShowDashboard}
+            setShowProfile={setShowProfile}
+            setShowAuth={handleSetShowAuth}
+          />
 
         {showAuth && (
           <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
@@ -234,6 +261,7 @@ function App() {
         <ChatbotButton />
         <Chatbot />
       </div>
+      )}
     </ChatbotProvider>
   );
 }
