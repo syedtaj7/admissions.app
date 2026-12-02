@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" width="1200" height="360" role="img" aria-label="Admissions App: From choosing a course to getting the visa, in one place">
+  <title>Admissions App: From choosing a course to getting the visa, in one place</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b0f19"/><stop offset="1" stop-color="#111827"/>
+    </linearGradient>
+    <linearGradient id="ttl" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2563eb"/><stop offset=".5" stop-color="#ffffff"/><stop offset="1" stop-color="#f59e0b"/>
+      <animateTransform attributeName="gradientTransform" type="translate" values="-0.6 0;0.6 0;-0.6 0" dur="8s" repeatCount="indefinite"/>
+    </linearGradient>
+    <linearGradient id="scan" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2563eb" stop-opacity="0"/><stop offset="1" stop-color="#2563eb" stop-opacity=".18"/>
+    </linearGradient>
+    <linearGradient id="bar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2563eb"/><stop offset="1" stop-color="#f59e0b"/>
+    </linearGradient>
+    <filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="60"/></filter>
+    <clipPath id="type"><rect x="0" y="0" width="0" height="360"><animate attributeName="width" from="0" to="1200" dur="1.6s" begin=".5s" fill="freeze" calcMode="spline" keySplines=".4 0 .2 1" keyTimes="0;1"/></rect></clipPath>
+  </defs>
+  <style>
+    text { font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif; }
+    .fade { opacity: 0; animation: up .9s cubic-bezier(.2,.7,.2,1) forwards; }
+    .chip { opacity: 0; animation: up .6s ease-out forwards; }
+    .cell { opacity: 0; animation: blink 4.5s ease-in-out infinite; }
+    .glow { animation: glow 2.6s ease-in-out infinite; }
+    .tw { animation: tw 2.8s ease-in-out infinite; }
+    @keyframes up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+    @keyframes blink { 0%, 100% { opacity: 0; } 50% { opacity: .16; } }
+    @keyframes glow { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+    @keyframes tw { 0%, 100% { opacity: .15; } 50% { opacity: .95; } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } .fade, .chip { opacity: 1; } }
+  </style>
+  <rect width="1200" height="360" rx="22" fill="url(#bg)"/>
+  <g filter="url(#blur)" opacity=".55">
+    <circle cx="260" cy="90" r="150" fill="#2563eb"><animateTransform attributeName="transform" type="translate" values="0 0;120 60;0 0" dur="14s" repeatCount="indefinite"/></circle>
+    <circle cx="950" cy="280" r="170" fill="#f59e0b"><animateTransform attributeName="transform" type="translate" values="0 0;-140 -50;0 0" dur="16s" repeatCount="indefinite"/></circle>
+  </g>
+  <g><g transform="rotate(-18 1010 180)"><path d="M 820 180 a 190 70 0 1 0 380 0 a 190 70 0 1 0 -380 0" fill="none" stroke="#2563eb" stroke-opacity=".28" stroke-width="1.4" stroke-dasharray="4 7"/><circle r="6" fill="#2563eb"><animateMotion dur="9s" repeatCount="indefinite" path="M 820 180 a 190 70 0 1 0 380 0 a 190 70 0 1 0 -380 0"/></circle></g><g transform="rotate(18 190 180)"><path d="M 76.0 180 a 114.0 42.0 0 1 1 228.0 0 a 114.0 42.0 0 1 1 -228.0 0" fill="none" stroke="#2563eb" stroke-opacity=".2" stroke-width="1.2"/><circle r="4" fill="#2563eb"><animateMotion dur="12s" repeatCount="indefinite" path="M 76.0 180 a 114.0 42.0 0 1 1 228.0 0 a 114.0 42.0 0 1 1 -228.0 0"/></circle></g><g transform="rotate(12 1010 180)"><path d="M 760 180 a 250 95 0 1 0 500 0 a 250 95 0 1 0 -500 0" fill="none" stroke="#f59e0b" stroke-opacity=".28" stroke-width="1.4" stroke-dasharray="4 7"/><circle r="6" fill="#f59e0b"><animateMotion dur="13s" repeatCount="indefinite" path="M 760 180 a 250 95 0 1 0 500 0 a 250 95 0 1 0 -500 0"/></circle></g><g transform="rotate(-12 190 180)"><path d="M 40.0 180 a 150.0 57.0 0 1 1 300.0 0 a 150.0 57.0 0 1 1 -300.0 0" fill="none" stroke="#f59e0b" stroke-opacity=".2" stroke-width="1.2"/><circle r="4" fill="#f59e0b"><animateMotion dur="16s" repeatCount="indefinite" path="M 40.0 180 a 150.0 57.0 0 1 1 300.0 0 a 150.0 57.0 0 1 1 -300.0 0"/></circle></g><g transform="rotate(0 1010 180)"><path d="M 860 180 a 150 150 0 1 0 300 0 a 150 150 0 1 0 -300 0" fill="none" stroke="#2563eb" stroke-opacity=".28" stroke-width="1.4" stroke-dasharray="4 7"/><circle r="6" fill="#2563eb"><animateMotion dur="17s" repeatCount="indefinite" path="M 860 180 a 150 150 0 1 0 300 0 a 150 150 0 1 0 -300 0"/></circle></g><g transform="rotate(0 190 180)"><path d="M 100.0 180 a 90.0 90.0 0 1 1 180.0 0 a 90.0 90.0 0 1 1 -180.0 0" fill="none" stroke="#2563eb" stroke-opacity=".2" stroke-width="1.2"/><circle r="4" fill="#2563eb"><animateMotion dur="20s" repeatCount="indefinite" path="M 100.0 180 a 90.0 90.0 0 1 1 180.0 0 a 90.0 90.0 0 1 1 -180.0 0"/></circle></g><circle cx="1010" cy="180" r="16" fill="#f59e0b" class="glow"/><circle cx="190" cy="180" r="10" fill="#2563eb" class="glow"/></g>
+  <text class="fade" x="600" y="92" text-anchor="middle" font-size="15" letter-spacing="5" fill="#2563eb" font-weight="600">STUDY ABROAD</text>
+  <text class="fade" style="animation-delay:.15s" x="600" y="161" text-anchor="middle" font-size="66" font-weight="800" fill="url(#ttl)" letter-spacing="-1">Admissions App</text>
+  <g clip-path="url(#type)"><text x="600" y="228" text-anchor="middle" font-size="25" fill="#c9d1d9">From choosing a course to getting the visa, in one place</text></g>
+  <g class="chip" style="animation-delay:1.60s"><rect x="326" y="252" width="145" height="34" rx="17" fill="#ffffff" fill-opacity=".06" stroke="#2563eb" stroke-opacity=".7"/><text x="398" y="274" text-anchor="middle" font-size="15" fill="#e6edf3">Course finder</text></g><g class="chip" style="animation-delay:1.75s"><rect x="482" y="252" width="137" height="34" rx="17" fill="#ffffff" fill-opacity=".06" stroke="#f59e0b" stroke-opacity=".7"/><text x="551" y="274" text-anchor="middle" font-size="15" fill="#e6edf3">Scholarships</text></g><g class="chip" style="animation-delay:1.90s"><rect x="632" y="252" width="111" height="34" rx="17" fill="#ffffff" fill-opacity=".06" stroke="#2563eb" stroke-opacity=".7"/><text x="687" y="274" text-anchor="middle" font-size="15" fill="#e6edf3">Visa info</text></g><g class="chip" style="animation-delay:2.05s"><rect x="754" y="252" width="120" height="34" rx="17" fill="#ffffff" fill-opacity=".06" stroke="#f59e0b" stroke-opacity=".7"/><text x="814" y="274" text-anchor="middle" font-size="15" fill="#e6edf3">AI chatbot</text></g>
+  <rect x="0" y="352" width="1200" height="8" fill="url(#bar)" opacity=".85"/>
+</svg>
