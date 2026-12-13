@@ -22,8 +22,12 @@ export class ChatbotService {
   private model: any;
 
   private constructor() {
-    // Initialize Gemini with the provided API key
-    this.genAI = new GoogleGenerativeAI('AIzaSyBewm2I3ALLKdw01kV_iJs2oUVt1dGJ7Po');
+    // Gemini key comes from the VITE_GEMINI_API_KEY environment variable (set it in .env locally and in your host's settings)
+    const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
+    if (!apiKey) {
+      console.warn('VITE_GEMINI_API_KEY is not set; the chatbot will not work.');
+    }
+    this.genAI = new GoogleGenerativeAI(apiKey ?? '');
     this.model = this.genAI.getGenerativeModel({ model: "gemini-2.0-flash" });
   }
 
